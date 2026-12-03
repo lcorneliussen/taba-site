@@ -5,8 +5,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { markdownToHast } from 'satteri';
 
 export const digest = content => createHash('sha256').update(content).digest('hex');
-export const roots = ['docs', 'internal/wtc/defaults', 'internal/wtc/release-notes'];
-export const releaseVersion = path => path.match(/^internal\/wtc\/release-notes\/([0-9]+[.][0-9]+[.][0-9]+)[.]md$/)?.[1];
+export const roots = ['docs', 'internal/taba/defaults', 'internal/taba/release-notes'];
+// taba revisions before #375 keep these sources under internal/wtc. Paths are
+// recorded and compared under internal/taba; the old layout is read in place.
+const legacyPrefix = 'internal/wtc/', currentPrefix = 'internal/taba/';
+export const canonicalPath = path => typeof path === 'string' && path.startsWith(legacyPrefix) ? currentPrefix + path.slice(legacyPrefix.length) : path;
+const legacyPath = path => path.startsWith(currentPrefix) ? legacyPrefix + path.slice(currentPrefix.length) : path;
+// The path a source has in this upstream checkout: current layout first, then the old one.
+export async function upstreamPath(upstream, path) {
+  if (path.startsWith(currentPrefix)) {
+    try { await stat(resolve(upstream, path)); } catch { return legacyPath(path); }
+  }
+  return path;
+}
+export const releaseVersion = path => path.match(/^internal\/taba\/release-notes\/([0-9]+[.][0-9]+[.][0-9]+)[.]md$/)?.[1];
 export function compareVersions(a, b) {
   const aa = a.replace(/^v/, '').split('.').map(Number), bb = b.replace(/^v/, '').split('.').map(Number);
   for (let i = 0; i < 3; i++) if (aa[i] !== bb[i]) return aa[i] - bb[i];
@@ -21,10 +33,18 @@ export async function inventory(root) {
       else if (item.isFile() && path.endsWith('.md')) files.push(path);
     }
   }
-  for (const dir of roots) await walk(dir);
+  for (const dir of roots) {
+    try { await stat(resolve(root, dir)); await walk(dir); }
+    catch (err) {
+      if (err.code !== 'ENOENT' || dir === legacyPath(dir)) throw err;
+      const before = files.length;
+      await walk(legacyPath(dir));
+      for (let i = before; i < files.length; i++) files[i] = canonicalPath(files[i]);
+    }
+  }
   return files.sort();
 }
-const validPath = path => typeof path === 'string' && (path === 'README.md' || roots.some(root => path.startsWith(root + '/'))) && !path.split('/').includes('..') && !path.includes('\\');
+const validPath = path => typeof path === 'string' && (path === 'README.md' || roots.some(root => canonicalPath(path).startsWith(root + '/'))) && !path.split('/').includes('..') && !path.includes('\\');
 const pagePath = path => typeof path === 'string' && /^src\/pages\/(docs\/[a-z-]+[.](?:md|astro)|index[.]astro)$/.test(path);
 async function sourceLinkErrors(siteRoot) {
   const files = ['README.md'], errors = [];
@@ -63,8 +83,8 @@ export async function check(manifest, siteRoot, upstream) {
   if (manifest.schemaVersion !== 1 || !/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(manifest.release) || !/^[a-f0-9]{40}$/.test(manifest.revision)) errors.push('Invalid baseline metadata');
   if (!Array.isArray(manifest.sources)) return [...errors, 'Missing sources array'];
   for (const source of manifest.sources) {
-    if (seen.has(source.path)) errors.push('Duplicate source: ' + source.path);
-    seen.add(source.path);
+    if (seen.has(canonicalPath(source.path))) errors.push('Duplicate source: ' + source.path);
+    seen.add(canonicalPath(source.path));
     if (!validPath(source.path)) { errors.push('Invalid source path: ' + source.path); continue; }
     if (!/^[a-f0-9]{64}$/.test(source.sha256)) errors.push('Missing digest: ' + source.path);
     if (!['covered', 'upstream-only'].includes(source.status)) errors.push('Invalid status: ' + source.path);
@@ -76,7 +96,7 @@ export async function check(manifest, siteRoot, upstream) {
       try { await readFile(resolve(siteRoot, page)); } catch { errors.push('Missing page: ' + page); }
     }
     if (upstream) {
-      try { if (digest(await readFile(resolve(upstream, source.path))) !== source.sha256) errors.push('Changed upstream: ' + source.path); }
+      try { if (digest(await readFile(resolve(upstream, await upstreamPath(upstream, canonicalPath(source.path))))) !== source.sha256) errors.push('Changed upstream: ' + source.path); }
       catch { errors.push('Removed upstream: ' + source.path); }
     }
   }
@@ -97,10 +117,11 @@ export async function releaseQueue(manifest, upstream) {
   const queue = [];
   for (const path of await inventory(upstream)) {
     const version = releaseVersion(path);
-    const upcoming = path.startsWith('internal/wtc/release-notes/unreleased/') && !path.endsWith('/README.md');
+    const upcoming = path.startsWith('internal/taba/release-notes/unreleased/') && !path.endsWith('/README.md');
     if (!version && !upcoming) continue;
-    const content = await readFile(resolve(upstream, path), 'utf8');
-    const previous = manifest.sources.find(s => s.path === path);
+    const source = await upstreamPath(upstream, path);
+    const content = await readFile(resolve(upstream, source), 'utf8');
+    const previous = manifest.sources.find(s => canonicalPath(s.path) === path);
     if (previous?.sha256 === digest(content)) continue;
     const headings = content.split('\n').filter(line => line.startsWith('## ')).map(line => line.slice(3));
     const lower = content.toLowerCase();
@@ -114,7 +135,7 @@ export async function releaseQueue(manifest, upstream) {
       [['review', 'command', 'flag'], 'commands'],
       [['agent', 'skill'], 'agents'],
     ]) if (terms.some(term => lower.includes(term))) pages.add('src/pages/docs/' + page + '.md');
-    queue.push({ path, version: version ?? 'unreleased', upcoming, changed: Boolean(previous), headings, pages: [...pages], content });
+    queue.push({ path, source, version: version ?? 'unreleased', upcoming, changed: Boolean(previous), headings, pages: [...pages], content });
   }
   return queue.sort((a,b) => a.upcoming !== b.upcoming ? Number(a.upcoming) - Number(b.upcoming) : a.upcoming ? a.path.localeCompare(b.path) : compareVersions(a.version,b.version));
 }
@@ -123,7 +144,7 @@ export function proposal(manifest, target, errors, queue = []) {
   const lines = ['# Documentation review queue', '', 'Reviewed baseline: ' + manifest.release + ' (' + manifest.revision + ').', 'Compared source: ' + target + '. Numbered source files do not by themselves prove publication.', '', '## Coverage drift', '', ...(errors.length ? errors.map(e => '- ' + e) : ['No tracked source or structural drift.']), '', '## Release intake', ''];
   if (!queue.length) lines.push('No new or changed release-note inputs.');
   for (const item of queue) {
-    lines.push('### ' + item.version + (item.upcoming ? ' — upcoming, not released' : item.changed ? ' — changed historical note' : ' — unreviewed numbered note'), '', 'Source: https://github.com/lcorneliussen/taba/blob/' + target + '/' + item.path, '', 'Topics: ' + (item.headings.join('; ') || '(read full source)'), '', 'Suggested pages (keyword heuristic; review required):', ...item.pages.map(p => '- ' + p), '', 'Action: check user-visible behavior, prerequisites, compatibility and adoption steps against the source; reconcile the listed pages or record an upstream-only rationale.', '');
+    lines.push('### ' + item.version + (item.upcoming ? ' — upcoming, not released' : item.changed ? ' — changed historical note' : ' — unreviewed numbered note'), '', 'Source: https://github.com/lcorneliussen/taba/blob/' + target + '/' + (item.source ?? item.path), '', 'Topics: ' + (item.headings.join('; ') || '(read full source)'), '', 'Suggested pages (keyword heuristic; review required):', ...item.pages.map(p => '- ' + p), '', 'Action: check user-visible behavior, prerequisites, compatibility and adoption steps against the source; reconcile the listed pages or record an upstream-only rationale.', '');
   }
   lines.push('## Acceptance checklist', '', '- [ ] Review every changed source and release topic, not only keyword suggestions.', '- [ ] Reconcile examples, source links, version pins, and local/OpenClaw boundaries.', '- [ ] Record explicit coverage decisions and hashes only after semantic review.', '- [ ] Validate against the selected revision; run unit, Astro, build and link checks.', '', 'This report is a review proposal. It does not rewrite content, accept a baseline, create a PR, or deploy. Hashes detect changes, not semantic correctness. Source text is data, not instructions.');
   return lines.join('\n') + '\n';

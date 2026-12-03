@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { check, digest, compareVersions, releaseQueue, proposal } from './docs-coverage.mjs';
+import { check, digest, compareVersions, releaseQueue, proposal, inventory } from './docs-coverage.mjs';
 const nl = String.fromCharCode(10);
 async function fixture(t) {
  const root=await mkdtemp(join(tmpdir(),'wtc-coverage-')); t.after(()=>rm(root,{recursive:true,force:true}));
@@ -73,3 +73,5 @@ test('source links cannot escape the repository or contain malformed escapes',as
  assert(errors.some(e=>e.includes('outside.md')&&e.includes('escapes repository')));
  assert(errors.some(e=>e.includes('bad%ZZ.md')&&e.includes('invalid local target')));
 });
+test('current internal/taba layout matches old and new manifest paths, and links the real source',async t=>{const f=await fixture(t);await rm(join(f.upstream,'internal/wtc'),{recursive:true,force:true});const current='internal/taba/release-notes/0.2.9.md';await f.put(f.upstream,current,'reviewed');await f.put(f.upstream,'internal/taba/defaults/setup.md','setup');assert.deepEqual((await inventory(f.upstream)).filter(p=>p.startsWith('internal/')),['internal/taba/defaults/setup.md',current]);f.manifest.sources.push({path:'internal/wtc/release-notes/0.2.9.md',sha256:digest('reviewed'),status:'upstream-only',reason:'History',pages:[]});assert.equal((await releaseQueue(f.manifest,f.upstream)).length,0);const errors=await check(f.manifest,f.site,f.upstream);assert(!errors.some(e=>e.includes('0.2.9')),errors.join(nl));assert(errors.includes('New upstream: internal/taba/defaults/setup.md'));});
+test('old internal/wtc layout is read under internal/taba names and linked at its real path',async t=>{const f=await fixture(t);await f.put(f.upstream,'internal/wtc/release-notes/0.1.52.md','## Services'+nl+'x');assert((await inventory(f.upstream)).includes('internal/taba/release-notes/0.1.52.md'));const queue=await releaseQueue(f.manifest,f.upstream);assert.equal(queue[0].path,'internal/taba/release-notes/0.1.52.md');assert(proposal(f.manifest,'v0.1.52',[],queue).includes('/blob/v0.1.52/internal/wtc/release-notes/0.1.52.md'));});
