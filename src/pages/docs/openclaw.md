@@ -103,6 +103,8 @@ Shows the collection folder, repositories, branches, pull requests, and services
 
 A **wtc project** is a named set of repositories backed by a harness. Run `wtc projects` to match your task to a project before adding repositories; names resolve through its registry and taba adds the harness worktree too. Read its `AGENTS.md` before editing.
 
+From v0.2.12, `taba projects` also runs outside OpenClaw. There it names only the project enclosing the current folder. Under OpenClaw it still lists the gateway's configured projects with the same JSON. See [Projects](../projects/).
+
 Each conversation belongs to one project. Pass `--project <name>` when prompted, or `--project none` for an ad-hoc collection. For an unregistered repository, pass `--ad-hoc`, register it first, or start another collection. If it belongs to another project, use a new conversation for that project unless explicitly adding it ad hoc.
 
 Before a collection exists, the card can suggest a project by word-matching unsent drafts locally. Sent messages can optionally use a decision model (when configured, the OpenAI Decisions integration sends them to OpenAI); read the upstream gateway guide before enabling it.

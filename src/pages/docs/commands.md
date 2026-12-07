@@ -121,6 +121,18 @@ For an enlisted merged PR still associated with its branch, inspect `landing`:
 
 See [Services and previews](../services/) for opt-in runtime prerequisites and [Troubleshooting](../troubleshooting/) for common failures.
 
+### Project inspection in v0.2.12
+
+Requires taba 0.2.12, first in [release candidate v0.2.12-rc.4](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.4.md). These work in a plain terminal and in herdr as well as under OpenClaw.
+
+| Command | Use it to |
+| --- | --- |
+| `taba project show` | See whether this folder is a project root, member collection, ad-hoc collection or uninitialized, and which repositories its registry lists |
+| `taba project list` | Name the project enclosing this folder; under OpenClaw, list the gateway's projects |
+| `taba projects` | Shortcut for `taba project list` |
+
+Both only read and take `--json`. See [Projects](../projects/) for location kinds and JSON fields.
+
 ## OpenClaw-managed collections
 
 For the gateway-integrated build, follow the [OpenClaw guide](../openclaw/) instead of local `init` or `new` instructions.
@@ -141,7 +153,7 @@ Plans are not executed automatically: the designated actor must run the returned
 | Command family | Where to go next |
 | --- | --- |
 | `wtc commands --json` | List installed commands as JSON |
-| `wtc projects`, `wtc openclaw install` | [OpenClaw projects](../openclaw/) and [gateway upgrades](../upgrades/) |
+| `wtc projects`, `wtc openclaw install` | [OpenClaw projects](../openclaw/#projects-and-parallel-workers) and [gateway upgrades](../upgrades/); from v0.2.12 `projects` also works locally ([Projects](../projects/)) |
 | `wtc skills render`, `wtc skills diff`, `wtc eject` | [Configuration and overrides](../configuration/) |
 | `wtc mcp render`, `wtc agent-env`, `wtc secrets link` | [Configuration and secrets](../configuration/) |
 | `wtc pr path/list/enlist/unlist` | Collection-local PR tracking, not forge labels |

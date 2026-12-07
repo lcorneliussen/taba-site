@@ -20,9 +20,10 @@
         "src/pages/docs/commands.md",
         "src/pages/docs/collections.md",
         "src/pages/docs/troubleshooting.md",
-        "src/pages/docs/status.astro"
+        "src/pages/docs/status.astro",
+        "src/pages/docs/projects.md"
       ],
-      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline."
+      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline. Projects follows docs/projects.md at v0.2.12-rc.5 (#575) until the baseline includes it."
     },
     {
       "path": "docs/demos/README.md",
