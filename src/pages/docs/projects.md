@@ -193,7 +193,7 @@ In an ad-hoc collection, it shows `Project:  none (ad hoc)` and the collection's
 | --- | --- | --- |
 | Project root | `project` | `.taba/project.toml` at the root (any folder below it counts, outside a collection), or a folder whose generated `.mise/config.toml` records the project's harness (older layout) |
 | Member collection | `member-collection` | `.taba/collection.toml` pointing at an enclosing project, or an older-layout collection whose project repository worktree carries `.harness-repos.yml` |
-| Ad-hoc collection | `standalone-ad-hoc` | A collection made by `taba new --standalone` (by `wtc init` before 0.2.12), with its own `.wtc/config/repos.yml` |
+| Ad-hoc collection | `standalone-ad-hoc` | A collection made by `taba new --standalone` (by `taba init` in earlier releases, `wtc init` before 0.2.0), with its own `.wtc/config/repos.yml` |
 | Uninitialized | `uninitialized` | None of the above, such as an ordinary Git checkout or an unrelated folder |
 
 Malformed or contradictory metadata is reported as `conflict` or `incomplete`, and the command fails instead of guessing.
