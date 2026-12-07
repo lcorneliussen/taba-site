@@ -85,6 +85,8 @@ wtc status
 
 In a terminal, it can open an interactive view. Use `wtc status --json` for machine-readable output.
 
+From v0.2.12, `taba project show` tells you whether this folder is a project member or an ad-hoc collection, and which repositories its registry lists. See [Projects](../projects/).
+
 Commit changes and open pull requests in the repositories involved. Under OpenClaw, publish through the managed owner session or the Collection panel.
 
 ## Retire the workspace

@@ -22,6 +22,8 @@ Old-name files remain supported during 0.2.x. Run `taba doctor --all` and follow
 | Application repositories | Normal development commands, optional adapters |
 | A collection | Generated environment, agent files, local overrides |
 
+From v0.2.12, run `taba project show` in a collection to check which project and registry it uses. See [Projects](../projects/).
+
 ## Scaffold a minimal harness
 
 Create the minimal scaffold (available from v0.1.39; shown for v0.1.51):
