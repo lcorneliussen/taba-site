@@ -22,6 +22,8 @@ See [Reading status](../status/) for status output details: Git differences, PR 
 
 Worktrees start detached. Create a branch before committing.
 
+From v0.2.12, `taba init` is guided project setup and no longer makes an ad-hoc collection; see [Project setup in v0.2.12](#project-setup-in-v0212).
+
 ### Collection-local development bases in v0.2.6
 
 | Command | Use it to |
@@ -132,6 +134,22 @@ Requires taba 0.2.12, first in [release candidate v0.2.12-rc.4](https://github.c
 | `taba projects` | Shortcut for `taba project list` |
 
 Both only read and take `--json`. See [Projects](../projects/) for location kinds and JSON fields.
+
+### Project setup in v0.2.12
+
+On `main` and in edge build [0.2.12-edge.20261207215906.gd18c22db96df](https://github.com/lcorneliussen/taba/releases/tag/0.2.12-edge.20261207215906.gd18c22db96df); not yet in a release candidate. These refuse under OpenClaw.
+
+| Command | Use it to |
+| --- | --- |
+| `taba init` | Detect where it runs and offer what fits; `taba project init` is the same command |
+| `taba init --local` | Make an ad-hoc project in an empty folder |
+| `taba init --remote <url>` | Set up from an existing project repository; at a local project root, attach one |
+| `taba init --adopt [--config <path>]` | Adopt a Git checkout in place into a local project, keeping local work |
+| `taba init --promote` | Promote an ad-hoc collection to a local project |
+| `taba new --promote <slug>` | From an ad-hoc collection, promote it, then create `<slug>` in the project |
+| `taba new --standalone [folder] [repo ...]` | Make one ad-hoc collection that belongs to no project |
+
+Every choice shows its plan and asks before writing. Without a terminal, add `--yes` to apply or `--dry-run` to preview; with no choice flag, `taba init` lists the options and exits non-zero. A script that ran `taba init` in an empty folder now needs `taba init --local --yes` or `taba new --standalone`. See [Set a project up](../projects/#set-a-project-up).
 
 ## OpenClaw-managed collections
 

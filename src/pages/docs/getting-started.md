@@ -34,6 +34,8 @@ wtc init
 
 This creates an **ad-hoc collection** with its local repository registry in `.wtc/config/repos.yml`. No shared harness is needed to get started.
 
+> **From taba 0.2.12**, `taba init` is guided project setup instead: in an empty folder it offers an ad-hoc project that holds any number of collections. The ad-hoc collection this step makes is `taba new --standalone`. See [Set a project up](../projects/#set-a-project-up).
+
 ## 3. Bring in your repositories
 
 Pass a Git clone URL or existing checkout; replace the examples with repositories you can access:

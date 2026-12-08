@@ -23,7 +23,7 @@
         "src/pages/docs/status.astro",
         "src/pages/docs/projects.md"
       ],
-      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline. Projects follows docs/projects.md at v0.2.12-rc.5 (#575) until the baseline includes it."
+      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline. Projects follows docs/projects.md at d18c22db96df (edge 0.2.12-edge.20261207215906.gd18c22db96df: #575 inspection, #392 guided init, #569 adopt, #152 promote) until the baseline includes it."
     },
     {
       "path": "docs/demos/README.md",
