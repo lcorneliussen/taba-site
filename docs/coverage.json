@@ -21,9 +21,10 @@
         "src/pages/docs/collections.md",
         "src/pages/docs/troubleshooting.md",
         "src/pages/docs/status.astro",
-        "src/pages/docs/projects.md"
+        "src/pages/docs/projects.md",
+        "src/pages/docs/forges.md"
       ],
-      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline. Projects follows docs/projects.md at d18c22db96df (edge 0.2.12-edge.20261207215906.gd18c22db96df: #575 inspection, #392 guided init, #569 adopt, #152 promote) until the baseline includes it."
+      "reason": "Handbook summarizes the command workflow; full versioned contract remains upstream. Reading status additionally labels a separately pinned renderer walkthrough with its own source baseline; it does not change this release baseline. Projects follows docs/projects.md at d18c22db96df (edge 0.2.12-edge.20261207215906.gd18c22db96df: #575 inspection, #392 guided init, #569 adopt, #152 promote) until the baseline includes it. Forges and transports follows docs/forges.md at v0.2.11 (contract 3), with marked 0.2.12-rc (from rc.3) and main (eed25598) differences, until the baseline includes it."
     },
     {
       "path": "docs/demos/README.md",

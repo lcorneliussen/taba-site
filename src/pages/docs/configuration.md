@@ -40,7 +40,7 @@ In [v0.2.8](https://github.com/lcorneliussen/taba/releases/tag/v0.2.8), `TABA_BI
 TABA_BITBUCKET_TRANSPORT=twg
 ```
 
-Unset, empty, or `bb` uses `bb`. `twg` requires TWG 1.x at 1.4.4 or later and uses your TWG profile (possibly a different account from `bb`). Any other value fails as unavailable; an unreadable or unsafe defaults file also fails instead of falling back to `bb`. Installing `twg` alone changes nothing, and GitHub operations ignore the setting. `taba doctor` reports the selected client, its source, and whether an installed TWG version is supported (advisory; never fails doctor). See the [v0.2.8 forge operations contract](https://github.com/lcorneliussen/taba/blob/v0.2.8/docs/forges.md#selecting-the-client).
+Unset, empty, or `bb` uses `bb`. `twg` requires TWG 1.x at 1.4.4 or later and uses your TWG profile (possibly a different account from `bb`). Any other value fails as unavailable; an unreadable or unsafe defaults file also fails instead of falling back to `bb`. Installing `twg` alone changes nothing, and GitHub operations ignore the setting. `taba doctor` reports the selected client, its source, and whether an installed TWG version is supported (advisory; never fails doctor). See the [v0.2.8 forge operations contract](https://github.com/lcorneliussen/taba/blob/v0.2.8/docs/forges.md#selecting-the-client). From v0.2.9 the default is `twg`; for the current default, the credentials each operation reads and how to keep forge logins scoped, see [Forges and transports](../forges/).
 
 ## Example-backed requirements in v0.2.7
 

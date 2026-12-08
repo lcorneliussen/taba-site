@@ -1,0 +1,18 @@
+---
+// Short link: taba.sh/forges points at the Forges and transports guide.
+const target = `${import.meta.env.BASE_URL}docs/forges/`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content={`0; url=${target}`}>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href={canonical}>
+  <title>Forges and transports — taba</title>
+</head>
+<body>
+  <p>Forges and transports is at <a href={target}>{target}</a>.</p>
+</body>
+</html>
