@@ -55,7 +55,7 @@ See [configuration and secrets](../configuration/#example-backed-requirements-in
 | `TABA_BITBUCKET_TRANSPORT=twg taba catch-up` | Read enlisted Bitbucket PR state via TWG instead of `bb` (catch-up only) |
 | `taba doctor` | Inspect the advisory `bitbucket-client` row: selected client, source, and TWG support |
 
-In [v0.2.8](https://github.com/lcorneliussen/taba/releases/tag/v0.2.8), a missing, conflicting, or malformed comment id keeps the review pending. TWG applies only to catch-up's enlisted PR read; status, review, and other Bitbucket operations keep their current clients. TWG failures report unavailable and never fall back to `bb`. See [configuration](../configuration/#bitbucket-client-selection-in-v028) for the per-machine default and the [v0.2.8 forge operations contract](https://github.com/lcorneliussen/taba/blob/v0.2.8/docs/forges.md).
+In [v0.2.8](https://github.com/lcorneliussen/taba/releases/tag/v0.2.8), a missing, conflicting, or malformed comment id keeps the review pending. TWG applies only to catch-up's enlisted PR read; status, review, and other Bitbucket operations keep their current clients. TWG failures report unavailable and never fall back to `bb`. See [configuration](../configuration/#bitbucket-client-selection-in-v028) for the per-machine default and the [v0.2.8 forge operations contract](https://github.com/lcorneliussen/taba/blob/v0.2.8/docs/forges.md). For the clients review uses on each forge in current releases, and which review writes are still partial on Bitbucket, see [Forges and transports](../forges/).
 
 ### Retirement assessment in v0.1.62
 
