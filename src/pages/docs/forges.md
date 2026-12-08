@@ -8,13 +8,13 @@ sourceLabel: Read the v0.2.11 forge operations contract
 
 Use this page to see which command-line client or API taba calls for each forge operation, whose login it acts as, and where support is partial. Check it before you write a wrapper in a harness, and before you change credentials on a machine that runs taba.
 
-This page describes **taba v0.2.11**, the latest stable release. Rows marked *0.2.12-rc* shipped in release candidate [v0.2.12-rc.4](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.4.md) or later; rows marked *main* are on `main` ([eed25598](https://github.com/lcorneliussen/taba/tree/eed25598544e2ffbfaf2fb32aa386864f854cde9)) and not in a release yet. The detailed, versioned Bitbucket contract is the CLI's [`docs/forges.md`](https://github.com/lcorneliussen/taba/blob/v0.2.11/docs/forges.md) ([on `main`](https://github.com/lcorneliussen/taba/blob/eed25598544e2ffbfaf2fb32aa386864f854cde9/docs/forges.md)). When this page and that file disagree, the file is right.
+This page describes **taba v0.2.11**, the latest stable release. Rows marked *0.2.12-rc* shipped in release candidate [v0.2.12-rc.3](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.3.md) or later; rows marked *main* are on `main` ([eed25598](https://github.com/lcorneliussen/taba/tree/eed25598544e2ffbfaf2fb32aa386864f854cde9)) and not in a release yet. The detailed, versioned Bitbucket contract is the CLI's [`docs/forges.md`](https://github.com/lcorneliussen/taba/blob/v0.2.11/docs/forges.md) ([on `main`](https://github.com/lcorneliussen/taba/blob/eed25598544e2ffbfaf2fb32aa386864f854cde9/docs/forges.md)). When this page and that file disagree, the file is right.
 
 ## Supported forges
 
 taba has two built-in forge adapters: `github.com` and `bitbucket.org` (Bitbucket Cloud). A repository whose origin is anywhere else gets no PR association, checks or review posting; taba does not guess one.
 
-GitHub Enterprise Server and Bitbucket Data Center are not supported. GitHub review writes always pass `--hostname github.com`, so an inherited `GH_HOST` cannot send them elsewhere, and status treats a `GH_HOST` naming another host as an unknown credential context.
+GitHub Enterprise Server and Bitbucket Data Center are not supported. GitHub review comment, reply and resolve calls (`gh api`) pass `--hostname github.com`, so an inherited `GH_HOST` cannot send them elsewhere; `gh pr ready` does not pass it. Status treats a `GH_HOST` naming another host as an unknown credential context.
 
 ## Clients and the accounts they act as
 
@@ -33,7 +33,7 @@ The full Bitbucket REST read order is: a host read credential when `TABA_BITBUCK
 
 ### Choosing the Bitbucket client
 
-`TABA_BITBUCKET_TRANSPORT` picks the Bitbucket client for adapter reads, catch-up and review writes. It is read when each operation starts, from the process environment first (even when set empty), then `taba.env` in the control root. Unset, empty or `twg` means TWG; `bb` means the deprecated `bb` client; any other value makes the operation fail as unavailable. GitHub operations ignore it.
+`TABA_BITBUCKET_TRANSPORT` picks between TWG and `bb` for the operations that use a Bitbucket CLI: adapter reads (PR detail, activity, review comments, visibility), catch-up, and review writes that no gateway or explicit REST credentials route first. Status lists, commit statuses and pipelines always use direct REST and ignore it. It is read when each operation starts, from the process environment first (even when set empty), then `taba.env` in the control root. Unset, empty or `twg` means TWG; `bb` means the deprecated `bb` client; any other value makes the operation fail as unavailable. GitHub operations ignore it.
 
 `taba doctor` shows the selection and its source in the `bitbucket-client` row, and whether the installed TWG version is supported. `taba doctor --bitbucket-read-probe` runs one repository read and one PR list per Bitbucket repository and reports the classified result.
 
@@ -52,7 +52,7 @@ The full Bitbucket REST read order is: a host read credential when `TABA_BITBUCK
 | Batched PR facts (`TABA_STATUS_FORGE_STRATEGY=batch`) | one `gh api graphql` query for up to 40 PRs | one REST query for up to 40 PRs | *main*; failures fall back to the shared path |
 | PR checks | `statusCheckRollup` from `gh` | REST commit statuses and pipelines for the head, paginated | Supported; incomplete evidence never passes |
 | Branch builds | `gh api graphql` on the branch tip | REST pipelines, one page | Supported |
-| Merge and decline time | `mergedAt`/`closedAt` from `gh` | `twg … pull-requests activity` (200 entries) | Partial on Bitbucket: a decline is dated only with a TWG credential taba can identify; under `bb` it stays undated |
+| Merge and decline time | `mergedAt`/`closedAt` from `gh` | `twg … pull-requests activity` (200 entries) | Partial on Bitbucket: at v0.2.11 a decline is dated only with `TWG_BBC_TOKEN` or a host read credential, and stays undated under a TWG profile login or `bb`; *0.2.12-rc* also dates it under a TWG profile taba can identify |
 | Catch-up landing check | `gh pr view`, `gh pr list --head --state all` | `twg … pull-requests get` (default) or `bb pr view` | Supported |
 | Repository rename identity | `gh api graphql` repository ID | none | GitHub only |
 | TWG profile identity for shared status caches | n/a | `twg auth profile list` | *0.2.12-rc*; before it, TWG profile reads were not shared across panes |
@@ -66,9 +66,11 @@ The full Bitbucket REST read order is: a host read credential when `TABA_BITBUCK
 | Hosted review activity (`taba review activity`) | `gh pr view`, check runs, reviews, review threads | none | GitHub only |
 | Summary comment create and update | `gh api` POST/PATCH on issue comments | REST with explicit credentials, else `twg … comment create/update`, else `bb` if selected | Supported, guarded; an unknown created id stays pending, never recovered automatically |
 | Inline comment create | `gh api` POST `pulls/<n>/comments` | REST, else `twg … comment create --path --line`, else `bb` | Supported; de-duplicated by marker, fails closed when prior comments cannot be read |
-| Inline reply | `gh api` POST with `in_reply_to` | REST, else `twg … comment create --reply-to`, else `bb` | Supported, no automatic retry. With `bb`, a body over 8192 characters or starting with `-` needs REST credentials |
+| Inline reply | `gh api` POST with `in_reply_to` | REST, else `twg … comment create --reply-to`, else `bb` | Supported, no automatic retry |
 | Thread resolution | GraphQL `resolveReviewThread` | `twg … comment resolve`, else `bb`; REST credentials are not used | Partial on Bitbucket: not accepted against a live provider |
 | Mark ready | `gh pr ready` | `twg … update --ready`, else `bb pr ready` | Partial on Bitbucket: not accepted against a live provider |
+
+With `bb` selected, a summary, inline comment or reply whose body is over 8192 characters or starts with `-` needs explicit REST credentials.
 
 ### Push, PR creation and publication
 
@@ -81,9 +83,9 @@ The full Bitbucket REST read order is: a host read credential when `TABA_BITBUCK
 
 ## Read fallback and write retry
 
-A **read** uses exactly one selected client. A failure, an authentication denial, an incomplete answer or a timeout is reported as unavailable, never retried through another client. A read may only fall back where both clients are proven to act as the same account with the same permissions; no such fallback exists today. The batch strategy's fallback to the shared path uses the same `gh` login or REST credential, not another client.
+A **read** uses exactly one selected client. A failure, an authentication denial, an incomplete answer or a timeout is reported as unavailable, never retried through another client. A read may only fall back where both clients are proven to act as the same account with the same permissions; no such fallback exists today. On GitHub, the batch strategy's fallback to the shared path uses the same `gh` login. On Bitbucket, the batch query uses REST credentials, while the shared path it falls back to, and merge or decline dating, read PR detail and activity through the selected client (TWG by default), which may be another account.
 
-A **write** takes one route, chosen before anything is sent, and is never retried, through the same route or another. A create whose outcome is unknown stays pending until someone checks the forge. The review summary uses three guards on every route: a create-intent file written before the request, the saved comment id, and a receipt. Before you remove a pending marker, confirm on the forge that no comment was created. See [progress-post recovery](../commands/#progress-post-recovery-in-v0162).
+A **write** takes one route, chosen before anything is sent, and is never retried, through the same route or another. The review write rows list routes in the order taba *chooses* between them from configuration (gateway, then explicit REST credentials, then the selected CLI), not an order of attempts. A create whose outcome is unknown stays pending until someone checks the forge. The review summary uses three guards on every route: a create-intent file written before the request, the saved comment id, and a receipt. Before you remove a pending marker, confirm on the forge that no comment was created. See [progress-post recovery](../commands/#progress-post-recovery-in-v0162).
 
 ## Tradeoffs between transports
 
@@ -101,7 +103,7 @@ Bitbucket is moving from `bb` to TWG one operation at a time under [taba#127](ht
 | [v0.2.8](https://github.com/lcorneliussen/taba/blob/v0.2.11/internal/wtc/release-notes/0.2.8.md) | Catch-up can read enlisted PR state through TWG with `TABA_BITBUCKET_TRANSPORT=twg`; default stays `bb` |
 | [v0.2.9](https://github.com/lcorneliussen/taba/blob/v0.2.11/internal/wtc/release-notes/0.2.9.md) | TWG becomes the default for Bitbucket reads and your own review writes; `bb` is deprecated and kept behind `TABA_BITBUCKET_TRANSPORT=bb`; host read credential and gateway writes added |
 | [v0.2.10](https://github.com/lcorneliussen/taba/blob/v0.2.11/internal/wtc/release-notes/0.2.10.md) | Documentation matches the write routes and build credentials; decline dating with a known TWG credential |
-| [v0.2.12-rc.4](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.4.md) | Status keys TWG profile reads by the identity TWG reports ([taba#610](https://github.com/lcorneliussen/taba/issues/610)) |
+| [v0.2.12-rc.3](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.3.md) | Status keys TWG profile reads by the identity TWG reports ([taba#610](https://github.com/lcorneliussen/taba/issues/610)) |
 
 Still open: removal of `bb` and of the `bb` config-file credential fallback, live provider acceptance of TWG write and list shapes, and full Bitbucket review-write parity ([taba#60](https://github.com/lcorneliussen/taba/issues/60); [taba#409](https://github.com/lcorneliussen/taba/pull/409) fixed bounded comment reads only). There is no `twg → REST → bb` selector and no automatic fallback between clients; treat any such precedence as a proposal until a release note says otherwise.
 
@@ -122,12 +124,12 @@ A harness often carries its own forge calls in skills, hooks and scripts. Work t
 
 ### Credential stores
 
-When the control root has a `gh/` directory, `.env.collection` points `GH_CONFIG_DIR` at it, and `taba.env` can set `TWG_SITE`. These choose which store a tool reads; they do not lock the global stores, and a process running as the same user can still reach them. Enforced isolation and guided onboarding are planned in [taba#382](https://github.com/lcorneliussen/taba/issues/382) and [taba#440](https://github.com/lcorneliussen/taba/issues/440). Log in through each tool's own command, such as `gh auth login` with `GH_CONFIG_DIR` set. Do not copy or export tokens out of a tool's store into files or the environment. See [Configuration and secrets](../configuration/).
+When the control root has a `gh/` directory, `.env.collection` points `GH_CONFIG_DIR` at it, and `TABA_TWG_SITE` in `taba.env` puts `TWG_SITE` into `.env.collection`. These choose which store a tool reads; they do not lock the global stores, and a process running as the same user can still reach them. Locking the global stores is planned in [taba#382](https://github.com/lcorneliussen/taba/issues/382), and guided onboarding with an enforced isolation policy in [taba#440](https://github.com/lcorneliussen/taba/issues/440). Log in through each tool's own command, such as `gh auth login` with `GH_CONFIG_DIR` set. Do not copy or export tokens out of a tool's store into files or the environment. See [Configuration and secrets](../configuration/).
 
 ### After an upgrade
 
 Upgrading the taba binary does not rewrite harness customizations or a running gateway.
 
 - Run `taba skills render` in each collection to refresh the generated skills, and re-check any harness overrides in `harness/skills/` against the new defaults.
-- Under OpenClaw, run `taba openclaw install` to install the matching CLI and plugin, then reload open Control UI tabs; a loaded tab keeps its old code. The Bitbucket plugin is installed separately: check its version before relying on confirmed writes.
-- Confirm the effective versions with `taba --version`, `taba doctor` and, on a gateway, the doctor rows for the plugin. See [Upgrades](../upgrades/) and [Under OpenClaw](../openclaw/).
+- Under OpenClaw, update the taba CLI on the gateway host, run `taba openclaw install` to install the plugin that matches it, then reload open Control UI tabs; a loaded tab keeps its old code. The Bitbucket plugin is installed separately: check its installed version in OpenClaw before relying on confirmed writes.
+- Confirm the effective versions with `taba --version` and `taba doctor` (and `taba doctor --openclaw` on a gateway). See [Upgrades](../upgrades/) and [Under OpenClaw](../openclaw/).
