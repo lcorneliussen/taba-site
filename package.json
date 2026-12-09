@@ -26,6 +26,7 @@
     "status:verify-native": "python3 -B scripts/verify-native-status.py",
     "test:links:guards": "node --test scripts/check-links.test.mjs",
     "test:search": "node --test scripts/search-index.test.mjs",
+    "test:install": "node --test scripts/release.test.mjs scripts/install-pins.test.mjs",
     "test:search:browser": "node scripts/search-browser.mjs"
   },
   "dependencies": {

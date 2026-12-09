@@ -13,10 +13,10 @@ A **worktree collection** is a folder with a Git worktree for each repository in
 
 Requires **Git** on macOS or Linux. Download a binary from [GitHub Releases](https://github.com/lcorneliussen/taba/releases), put it on `PATH`, and verify with `wtc --version`. For the published stable release and install command, see [Install wtc](../../#install). PR status and review on GitHub or Bitbucket Cloud also need that forge's command-line client and login: [Forges and transports](../forges/) lists which client each operation uses.
 
-Or install this guide’s pinned **v0.1.51 handbook baseline** with [mise](https://mise.jdx.dev/):
+Or install it with [mise](https://mise.jdx.dev/). The global entry follows the latest stable release; each project pins its exact release itself:
 
 ```sh
-mise use -g github:lcorneliussen/taba@0.1.51
+mise use -g github:lcorneliussen/taba@latest
 wtc --version
 ```
 

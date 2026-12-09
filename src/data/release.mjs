@@ -24,7 +24,7 @@ export async function publishedRelease(fetchRelease = fetch) {
   }
   return {
     ...release,
-    command: `mise use -g github:lcorneliussen/taba@${release.tag.slice(1)}`,
+    command: 'mise use -g github:lcorneliussen/taba@latest',
     notes: `${repository}/releases/tag/${release.tag}`,
   };
 }

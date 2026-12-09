@@ -24,7 +24,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --include=dev
-      - run: node --test scripts/release.test.mjs
+      - run: node --test scripts/release.test.mjs scripts/install-pins.test.mjs
       - run: node --test scripts/control-ui-source.test.mjs
       - run: npx playwright install --with-deps chromium
       - uses: actions/checkout@v7
