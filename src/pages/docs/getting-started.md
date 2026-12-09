@@ -20,6 +20,8 @@ mise use -g github:lcorneliussen/taba@latest
 wtc --version
 ```
 
+This guide describes v0.1.51. To follow its steps exactly, select that release for the task folder only: run `mise use github:lcorneliussen/taba@0.1.51`, without `-g`, in the folder from step 2 before `wtc init`.
+
 Mise, an agent CLI, and a special editor are all optional.
 
 ## 2. Make a home for the task
