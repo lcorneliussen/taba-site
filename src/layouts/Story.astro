@@ -8,7 +8,7 @@ interface Props {
 }
 const { frontmatter } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const installCommands = 'mise use -g github:lcorneliussen/taba@0.2.0\ntaba --version';
+const installCommands = 'mise use -g github:lcorneliussen/taba@latest\ntaba --version';
 const agentPrompt = 'Read taba docs setup.md, then set up a collection for ~/code/api and ~/code/web.';
 ---
 <Base title={`${frontmatter.title} | taba`} description={frontmatter.description}>

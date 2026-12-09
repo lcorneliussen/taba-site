@@ -7,11 +7,11 @@ const response = (overrides = {}) => async () => ({ ok: true, json: async () => 
   html_url: 'https://github.com/lcorneliussen/taba/releases/tag/v0.2.3', ...overrides,
 }) });
 
-test('one published stable tag determines the command and numbered notes', async () => {
+test('one published stable tag determines the numbered notes; the command follows latest', async () => {
   const release = await publishedRelease(response());
   assert.equal(release.live, true);
   assert.equal(release.tag, 'v0.2.3');
-  assert.equal(release.command, 'mise use -g github:lcorneliussen/taba@0.2.3');
+  assert.equal(release.command, 'mise use -g github:lcorneliussen/taba@latest');
   assert.equal(release.notes, 'https://github.com/lcorneliussen/taba/releases/tag/v0.2.3');
 });
 
@@ -23,7 +23,7 @@ test('unavailable or untrusted release evidence uses the dated verified fallback
   const checked = new Date(`${unavailable.checked}T00:00:00.000Z`);
   assert.equal(checked.toISOString().slice(0, 10), unavailable.checked);
   assert(unavailable.checked <= new Date().toISOString().slice(0, 10));
-  assert.equal(unavailable.command, `mise use -g github:lcorneliussen/taba@${unavailable.tag.slice(1)}`);
+  assert.equal(unavailable.command, 'mise use -g github:lcorneliussen/taba@latest');
   assert.equal(unavailable.notes, `https://github.com/lcorneliussen/taba/releases/tag/${unavailable.tag}`);
   for (const fetchRelease of [
     async () => ({ ok: false }), response({ draft: true }), response({ prerelease: true }),

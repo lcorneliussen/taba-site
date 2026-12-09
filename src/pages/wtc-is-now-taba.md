@@ -100,7 +100,7 @@ Don't jump directly from `0.1.x` or early `0.2.x` to `0.3.x`; migrate on `0.2.x`
 
 ## Standalone installs and OpenClaw
 
-**No team harness?** `wtc upgrade` is a harness command. Update standalone installs the way you installed them, such as mise or a downloaded release archive. From 0.2.0, install with `brew install lcorneliussen/taba/taba`, `mise use -g github:lcorneliussen/taba@0.2.0`, or a `taba_<version>_<os>_<arch>.tar.gz` release archive; each provides both `taba` and `wtc`. Existing ad-hoc collections keep working unchanged.
+**No team harness?** `wtc upgrade` is a harness command. Update standalone installs the way you installed them, such as mise or a downloaded release archive. Install with `brew install lcorneliussen/taba/taba`, `mise use -g github:lcorneliussen/taba@latest`, or a `taba_<version>_<os>_<arch>.tar.gz` release archive; every release from 0.2.0 provides both `taba` and `wtc`. Existing ad-hoc collections keep working unchanged.
 
 **Using OpenClaw?** Ask the gateway administrator to upgrade the CLI and its matching embedded plugin together, or rebuild and redeploy the pinned gateway image. A plugin rename with doctor-assisted config migration is planned; don't rename the plugin entry by hand ahead of that release. See the [gateway upgrade guide](../docs/upgrades/#openclaw-gateway-upgrade).
 
