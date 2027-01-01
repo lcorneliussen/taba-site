@@ -149,6 +149,7 @@ test('headings ignore fenced code and closing hashes', () => {
   assert.deepEqual(headings('# A #\n```\n# B\n```\n~~~\n## C\n~~~\n#### D\n   ### E\n#F\n'), ['A', 'E']);
   // A fence closes only on the same character, at least as long, without an info string.
   assert.deepEqual(headings('````md\n```\n# B\n~~~~\n```sh\n````\n# C\n'), ['C']);
+  assert.deepEqual(headings('```\n```~\n# B\n```\n# C\n'), ['C']);
 });
 
 test('release kinds keep one heading each and baseline status labels unmapped sources', async t => {

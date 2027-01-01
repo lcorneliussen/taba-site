@@ -77,7 +77,7 @@ export function headings(text) {
   for (const line of text.split(/\r?\n/)) {
     const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
     if (marker && !fence) { fence = marker; continue; }
-    if (fence) { if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^ {0,3}[`~]+[ \t]*$/.test(line)) fence = undefined; continue; }
+    if (fence) { const close = line.match(/^ {0,3}(`+|~+)[ \t]*$/)?.[1]; if (close?.[0] === fence[0] && close.length >= fence.length) fence = undefined; continue; }
     const heading = line.match(/^ {0,3}(#{1,3})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/);
     if (heading) found.push(heading[2]);
   }
