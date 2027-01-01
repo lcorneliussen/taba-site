@@ -14,7 +14,9 @@ export const revisionPattern = /^(?:[0-9a-f]{40}|v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.
 
 function git(cli, args) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-  // Object reads need no index or worktree; disable anything that could run configured commands.
+  // Callers run plumbing only (rev-parse, ls-tree, cat-file): no index, worktree,
+  // textconv or filters. fsmonitor and hooks are disabled as well. Revisit these
+  // overrides before adding a porcelain command such as diff or show.
   return execFileSync('git', ['--no-replace-objects', '--no-pager', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-C', cli, ...args], {
     encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...env, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
@@ -74,8 +76,9 @@ export function headings(text) {
   let fence;
   for (const line of text.split(/\r?\n/)) {
     const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (marker) { if (!fence) fence = marker[0]; else if (marker[0] === fence) fence = undefined; continue; }
-    const heading = !fence && line.match(/^ {0,3}(#{1,3})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/);
+    if (marker && !fence) { fence = marker; continue; }
+    if (fence) { if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^ {0,3}[`~]+[ \t]*$/.test(line)) fence = undefined; continue; }
+    const heading = line.match(/^ {0,3}(#{1,3})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/);
     if (heading) found.push(heading[2]);
   }
   return found;
@@ -90,8 +93,7 @@ export function compareReleases(a, b) {
 }
 const kindOrder = ['readme', 'docs', 'defaults', 'release-note', 'release-candidate-note', 'unreleased-fragment', 'release-notes-other'];
 const compareChanges = (a, b) => {
-  const ka = a.kind.startsWith('release-') && a.version ? 'release-note' : a.kind, kb = b.kind.startsWith('release-') && b.version ? 'release-note' : b.kind;
-  if (ka !== kb) return kindOrder.indexOf(ka) - kindOrder.indexOf(kb);
+  if (a.kind !== b.kind) return kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind);
   if (a.version && b.version && a.version !== b.version) return compareReleases(a.version, b.version);
   return byCodeUnit(a.path, b.path);
 };
@@ -123,7 +125,7 @@ export function compare(cli, fromInput, toInput, manifest) {
     const change = { status, path, ...classify(path), fromPath: a?.path ?? null, toPath: b?.path ?? null, fromBlob: a?.blob ?? null, toBlob: b?.blob ?? null,
       headingsAdded: newHeadings.filter(h => !oldHeadings.includes(h)), headingsRemoved: oldHeadings.filter(h => !newHeadings.includes(h)) };
     const suggested = suggestions(change, baseline, b ? toText : fromText);
-    changes.push({ ...change, suggestionBasis: suggested.basis, suggestedPages: suggested.pages.sort(byCodeUnit) });
+    changes.push({ ...change, baselineStatus: baseline.get(path)?.status ?? null, suggestionBasis: suggested.basis, suggestedPages: suggested.pages.sort(byCodeUnit) });
   }
   changes.sort(compareChanges);
   const pages = new Map();
@@ -175,7 +177,7 @@ export function markdown(report) {
     const unmapped = report.changes.filter(c => !c.suggestedPages.length);
     if (unmapped.length) {
       lines.push('', '## Sources without a suggested page', '', 'Confirm each stays upstream-only, or map it to a page when the baseline is next accepted.', '');
-      for (const c of unmapped) lines.push('- ' + c.status + ' ' + text(c.path) + (c.suggestionBasis === 'upstream-only' ? ' (upstream-only in baseline)' : ' (not in baseline)'));
+      for (const c of unmapped) lines.push('- ' + c.status + ' ' + text(c.path) + (c.baselineStatus === 'upstream-only' ? ' (upstream-only in baseline)' : c.baselineStatus ? ' (in baseline without a page)' : ' (not in baseline)'));
     }
     lines.push('', '## Changed sources');
     let kind;

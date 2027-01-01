@@ -147,6 +147,24 @@ test('malicious source text and paths are escaped in the report', async t => {
 
 test('headings ignore fenced code and closing hashes', () => {
   assert.deepEqual(headings('# A #\n```\n# B\n```\n~~~\n## C\n~~~\n#### D\n   ### E\n#F\n'), ['A', 'E']);
+  // A fence closes only on the same character, at least as long, without an info string.
+  assert.deepEqual(headings('````md\n```\n# B\n~~~~\n```sh\n````\n# C\n'), ['C']);
+});
+
+test('release kinds keep one heading each and baseline status labels unmapped sources', async t => {
+  const f = await cli(t);
+  await f.put('internal/taba/release-notes/0.2.0.md', '# 0.2.0\n');
+  await f.put('internal/taba/release-notes/0.2.1-rc.1.md', '# 0.2.1-rc.1\n');
+  await f.put('internal/taba/release-notes/0.1.0.md', '# 0.1.0\nEdited history\n');
+  const third = f.commit('third');
+  const baseline = { ...manifest, sources: [...manifest.sources, { path: 'internal/wtc/release-notes/0.1.0.md', status: 'upstream-only', pages: [] }] };
+  const report = compare(f.root, f.second, third, baseline);
+  assert.deepEqual(report.changes.map(c => c.path.split('/').pop()), ['0.1.0.md', '0.2.0.md', '0.2.1-rc.1.md']);
+  const out = markdown(report);
+  for (const heading of ['### Release notes', '### Release candidate notes']) assert.equal(out.split(heading + '\n').length, 2, out);
+  const history = report.changes.find(c => c.path.endsWith('/0.1.0.md'));
+  assert.deepEqual([history.baselineStatus, history.suggestedPages], ['upstream-only', []]);
+  assert(out.includes('`internal/taba/release-notes/0.1.0.md` (upstream-only in baseline)'), out);
 });
 
 test('CLI output is deterministic and leaves the baseline unchanged', async t => {
