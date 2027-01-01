@@ -2,10 +2,10 @@
 layout: ../../layouts/Docs.astro
 title: Projects
 description: Set a project up with taba init, adopt an existing checkout or promote an ad-hoc collection, and see which project a folder belongs to.
-source: https://github.com/lcorneliussen/taba/blob/d18c22db96df5aa91f5a55b43721bdd4060498e9/docs/projects.md
+source: https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.7/docs/projects.md
 ---
 
-> **Requires taba 0.2.12.** Project inspection (`taba project show`, `list`) first shipped in release candidate [v0.2.12-rc.4](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/internal/taba/release-notes/0.2.12-rc.4.md) ([taba#575](https://github.com/lcorneliussen/taba/issues/575)). Guided `taba init`, `--adopt` and `--promote` are on `main` and in edge build [0.2.12-edge.20261207215906.gd18c22db96df](https://github.com/lcorneliussen/taba/releases/tag/0.2.12-edge.20261207215906.gd18c22db96df), not yet in a release candidate. Until a stable 0.2.12 is published, [try an edge build in one collection](../versions/#try-an-edge-build-in-one-collection) or [the latest release candidate](../versions/#try-the-latest-published-rc-in-one-collection). Earlier releases refuse `projects` outside OpenClaw.
+> **Requires taba 0.2.12**, which is in release candidates. Until a stable 0.2.12 is published, [try the latest release candidate in one collection](../versions/#try-the-latest-published-rc-in-one-collection).
 
 A **project** is a named set of repositories that collections work in. Its root folder marks it and holds its configuration. A **registry** lists the repositories. A **collection** is one task's worktrees: it either belongs to a project or is **ad hoc** and keeps its own registry.
 
@@ -131,7 +131,7 @@ An ad-hoc collection gathers repositories as one task needs them. When a second 
 
 Where the project root goes depends on the collection's parent folder:
 
-- **The parent fits** when it holds only this collection, other ad-hoc collections, version-manager files such as `mise.toml`, or `.DS_Store`. The parent becomes the project root. The collection stays where it is as a member; the other ad-hoc collections stay standalone.
+- **The parent fits** when it holds only this collection, other ad-hoc collections, version-manager files such as `mise.toml`, `.DS_Store`, or a `.config` folder the collections share as their secrets root. The parent becomes the project root. The collection stays where it is as a member; the other ad-hoc collections stay standalone. A `.config` already there stays and becomes the project's secrets root. It counts only when the collection names it as its secrets root or has no secrets of its own.
 - **Otherwise the collection moves one level down.** Its folder becomes the project root and its contents move into `main/` by renaming, not copying. `--collection <name>` names it.
 
 ```text
@@ -193,7 +193,7 @@ In an ad-hoc collection, it shows `Project:  none (ad hoc)` and the collection's
 | --- | --- | --- |
 | Project root | `project` | `.taba/project.toml` at the root (any folder below it counts, outside a collection), or a folder whose generated `.mise/config.toml` records the project's harness (older layout) |
 | Member collection | `member-collection` | `.taba/collection.toml` pointing at an enclosing project, or an older-layout collection whose project repository worktree carries `.harness-repos.yml` |
-| Ad-hoc collection | `standalone-ad-hoc` | A collection made by `taba new --standalone` (by `taba init` in earlier releases, `wtc init` before 0.2.0), with its own `.wtc/config/repos.yml` |
+| Ad-hoc collection | `standalone-ad-hoc` | A collection made by `taba new --standalone`, with its own `.wtc/config/repos.yml` |
 | Uninitialized | `uninitialized` | None of the above, such as an ordinary Git checkout or an unrelated folder |
 
 Malformed or contradictory metadata is reported as `conflict` or `incomplete`, and the command fails instead of guessing.
@@ -216,7 +216,7 @@ taba projects
 
 Local discovery keeps no machine-wide record of projects and scans no folders. Run it from a project root or one of its collections. From an ad-hoc collection it lists no project. From an uninitialized folder it prints an empty list and how to set one up. If that folder holds shared owners in `.bare/` but records no project harness, it names `taba env root --harness <owner>` to record one.
 
-Under OpenClaw, `taba projects` keeps the gateway listing and JSON shape it had before 0.2.12. See [Projects and parallel workers](../openclaw/#projects-and-parallel-workers) for how conversations pick a project there, and the upstream [sandbox project discovery](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.5/docs/sandbox-projects.md) guide for `WTC_GATEWAY_GIT`.
+Under OpenClaw, `taba projects` keeps the gateway listing with its JSON unchanged. See [Projects and parallel workers](../openclaw/#projects-and-parallel-workers) for how conversations pick a project there, and the upstream [sandbox project discovery](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.7/docs/sandbox-projects.md) guide for `WTC_GATEWAY_GIT`.
 
 ## Read-only
 
@@ -238,4 +238,4 @@ Both commands take `--json`. The local listing carries `"source": "local"` and `
 
 `taba project show --json` has the same `source`, `scope`, `directory`, `location` and `collection` fields. It adds `project`, absent in an ad-hoc collection or an uninitialized folder, and `repos`, each with `name`, `remote`, `default_ref`, `role` and `aliases`. If the registry cannot be read, `registry_error` gives the reason and `repos` is empty. A conflicting location returns `"ok": false` with `location` set and exits non-zero.
 
-See the upstream [projects reference](https://github.com/lcorneliussen/taba/blob/d18c22db96df5aa91f5a55b43721bdd4060498e9/docs/projects.md) for the full contract.
+See the upstream [projects reference](https://github.com/lcorneliussen/taba/blob/v0.2.12-rc.7/docs/projects.md) for the full contract.
