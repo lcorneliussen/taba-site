@@ -113,6 +113,19 @@ export async function check(manifest, siteRoot, upstream) {
   if (upstream) for (const path of await inventory(upstream)) if (!seen.has(path)) errors.push('New upstream: ' + path);
   return [...new Set(errors)];
 }
+// Keyword heuristic for handbook pages a release topic may touch; review required.
+export function keywordPages(text) {
+  const lower = text.toLowerCase();
+  return [
+    [['openclaw', 'gateway', 'sandbox', 'project'], 'openclaw'],
+    [['service', 'runtime', 'dekit', 'tunnel'], 'services'],
+    [['secret', 'environment', 'hook', 'config', 'mcp'], 'configuration'],
+    [['harness', 'bootstrap'], 'team-harness'],
+    [['install', 'mise'], 'getting-started'],
+    [['review', 'command', 'flag'], 'commands'],
+    [['agent', 'skill'], 'agents'],
+  ].filter(([terms]) => terms.some(term => lower.includes(term))).map(([, page]) => 'src/pages/docs/' + page + '.md');
+}
 export async function releaseQueue(manifest, upstream) {
   const queue = [];
   for (const path of await inventory(upstream)) {
@@ -124,17 +137,7 @@ export async function releaseQueue(manifest, upstream) {
     const previous = manifest.sources.find(s => canonicalPath(s.path) === path);
     if (previous?.sha256 === digest(content)) continue;
     const headings = content.split('\n').filter(line => line.startsWith('## ')).map(line => line.slice(3));
-    const lower = content.toLowerCase();
-    const pages = new Set(previous?.pages ?? ['src/pages/docs/upgrades.md']);
-    for (const [terms, page] of [
-      [['openclaw', 'gateway', 'sandbox', 'project'], 'openclaw'],
-      [['service', 'runtime', 'dekit', 'tunnel'], 'services'],
-      [['secret', 'environment', 'hook', 'config', 'mcp'], 'configuration'],
-      [['harness', 'bootstrap'], 'team-harness'],
-      [['install', 'mise'], 'getting-started'],
-      [['review', 'command', 'flag'], 'commands'],
-      [['agent', 'skill'], 'agents'],
-    ]) if (terms.some(term => lower.includes(term))) pages.add('src/pages/docs/' + page + '.md');
+    const pages = new Set([...(previous?.pages ?? ['src/pages/docs/upgrades.md']), ...keywordPages(content)]);
     queue.push({ path, source, version: version ?? 'unreleased', upcoming, changed: Boolean(previous), headings, pages: [...pages], content });
   }
   return queue.sort((a,b) => a.upcoming !== b.upcoming ? Number(a.upcoming) - Number(b.upcoming) : a.upcoming ? a.path.localeCompare(b.path) : compareVersions(a.version,b.version));

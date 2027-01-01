@@ -15,6 +15,8 @@
     "check:coverage": "node scripts/docs-coverage.mjs check",
     "test:coverage": "node --test scripts/docs-coverage.test.mjs",
     "docs:propose": "node scripts/docs-coverage.mjs propose",
+    "docs:delta": "node scripts/docs-delta.mjs",
+    "test:delta": "node --test scripts/docs-delta.test.mjs",
     "demos:openclaw": "node scripts/record-openclaw.mjs",
     "demos:openclaw:interactions": "node scripts/record-openclaw-interactions.mjs",
     "test:visual": "node --test scripts/openclaw-visual-audit.test.mjs scripts/record-openclaw-tui.test.mjs",

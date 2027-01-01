@@ -1,0 +1,66 @@
+name: Handbook review delta
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Older CLI revision: full commit ID, vX.Y.Z or vX.Y.Z-rc.N'
+        required: true
+        type: string
+      to:
+        description: 'Newer CLI revision: full commit ID, vX.Y.Z or vX.Y.Z-rc.N'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run test:delta
+
+  compare:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      # Full history and tags of the upstream repository only; no fork refs.
+      # The tool reads Git objects and runs nothing from this tree.
+      - uses: actions/checkout@v7
+        with:
+          repository: lcorneliussen/taba
+          ref: main
+          path: upstream
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare revisions
+        env:
+          FROM_REVISION: ${{ inputs.from }}
+          TO_REVISION: ${{ inputs.to }}
+        run: |
+          npm run --silent docs:delta -- upstream "$FROM_REVISION" "$TO_REVISION" --json docs-delta.json --markdown docs-delta.md
+          cat docs-delta.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handbook-review-delta
+          path: |
+            docs-delta.json
+            docs-delta.md
