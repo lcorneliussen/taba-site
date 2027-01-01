@@ -56,8 +56,9 @@ export function sources(cli, commit) {
     const match = record.match(/^(100644|100755) blob ([0-9a-f]{40,64})\t([^]*)$/);
     if (match) entries.set(match[3], match[2]);
   }
-  // Older revisions keep a root under internal/wtc; read it there only when
-  // the internal/taba root is absent, and report it under its current name.
+  // Older revisions keep defaults/ and release-notes/ under internal/wtc. For
+  // each directory separately, read internal/wtc only when internal/taba has no
+  // files there, and report them under the internal/taba name.
   const legacy = rootDirs.filter(dir => dir.startsWith('internal/taba/') && ![...entries.keys()].some(path => path.startsWith(dir)))
     .map(dir => ['internal/wtc/' + dir.slice('internal/taba/'.length), dir]);
   const result = new Map();
