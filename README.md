@@ -119,6 +119,14 @@ npm run docs:propose -- /path/to/current-cli-checkout main /tmp/docs-review.md
 
 The read-only documentation workflow checks the pinned baseline on PRs and prepares a weekly/manual upstream review report. It does not rewrite pages or deploy. Source digests detect change; semantic review remains required.
 
+To see what changed between two exact CLI revisions, such as a candidate and the revision a page was checked against, compare them in a CLI checkout with full history:
+
+```sh
+npm run docs:delta -- /path/to/cli-checkout v0.2.12-rc.7 <40-character-commit> --json delta.json --markdown delta.md
+```
+
+A revision is a full commit ID, `vX.Y.Z` or `vX.Y.Z-rc.N`; anything else, or an unknown revision, fails. The report lists both commit IDs, the added, removed and changed Markdown sources (older `internal/wtc/` paths under their `internal/taba/` names) and the handbook pages to review. It reads Git objects only. The manual **Handbook review delta** workflow runs the same command; PRs run `npm run test:delta`. The result is advisory and changes no baseline or page.
+
 ## GitHub Pages
 
 Production target: **https://taba.sh/**. Astro uses that canonical origin and `/` base. Shared links use `import.meta.env.BASE_URL`. Old `wtc.sh` links redirect with their paths preserved.
